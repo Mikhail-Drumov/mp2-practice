@@ -36,13 +36,43 @@ bool TArithmeticExpression::IsCorrectArithmeticExpression(const std::string& s) 
 	if (!IsCorrectBraceSequence(s))
 		return false;
 
+	if (s[0] != '-' && IsOperation(s[0]))
+		return false;
+
+	for (int i = 0; i < s.size(); i++)
+		if (!(IsOperation(s[i]) || IsOperand(s[i]) || s[i] == '(' || s[i] == ')'))
+			return false;
+
 	for (int i = 0; i + 1 < s.size(); i++) {
 		if (IsOperation(s[i]) && IsOperation(s[i + 1]) ||
-			(s[i] == '(') && ((s[i + 1] == ')') || IsOperation(s[i + 1])) ||
+			(s[i] == '(') && (s[i + 1] == ')' || s[i + 1] == '*' || s[i + 1] == '/') ||
 			IsOperand(s[i]) && IsOperand(s[i + 1]))
 			return false;
 	}
 	return true;
+}
+
+double TArithmeticExpression::ComputeOperation(double op1, double op2, char operation) {
+	double ans = 0.0;
+	switch (operation) {
+	case '+':
+		ans = op1 + op2;
+		break;
+	case '-':
+		ans = op1 - op2;
+		break;
+	case '*':
+		ans = op1 * op2;
+		break;
+	case '/':
+		if (op2 == 0.0)
+			throw std::invalid_argument("Division by zero");
+		ans = op1 / op2;
+		break;
+	default:
+		throw std::invalid_argument("Unknown operation");
+	}
+	return ans;
 }
 
 void TArithmeticExpression::Parse() {
@@ -53,10 +83,10 @@ void TArithmeticExpression::Parse() {
 }
 
 void TArithmeticExpression::ToPostfix() {
-	Parse();
 	TDynamicStack<char> st(MAX_STACK_SIZE);
 	char stackItem;
-	for (char item : lexems) {
+	for (int i = 0; i < lexems.size(); i++) {
+		char item = lexems[i];
 		switch (item) {
 		case '(':
 			st.Push(item);
@@ -70,7 +100,15 @@ void TArithmeticExpression::ToPostfix() {
 				st.Pop();
 			}
 			break;
-		case '+': case '-': case '*': case '/':
+		case '-':
+			// unary minus
+			if (i == 0 || lexems[i - 1] == '(') {
+				postfix += '0';
+				st.Push('-');
+				break;
+			}
+			// fallthrough intended
+		case '+': case '*': case '/':
 			while (!st.IsEmpty()) {
 				stackItem = st.Top();
 				if (priority[item] <= priority[stackItem]) {
@@ -105,25 +143,13 @@ double TArithmeticExpression::Calculate(const std::map<char, double>& values) {
 	double left, right;
 	for (char lexem : postfix) {
 		switch (lexem) {
-		case '+':
-			right = st.Top(); st.Pop();
-			left = st.Top(); st.Pop();
-			st.Push(left + right);
+		case '0':
+			st.Push(0.0);
 			break;
-		case '-':
+		case '+': case '-': case '*': case '/':
 			right = st.Top(); st.Pop();
 			left = st.Top(); st.Pop();
-			st.Push(left - right);
-			break;
-		case '*':
-			right = st.Top(); st.Pop();
-			left = st.Top(); st.Pop();
-			st.Push(left * right);
-			break;
-		case '/':
-			right = st.Top(); st.Pop();
-			left = st.Top(); st.Pop();
-			st.Push(left / right);
+			st.Push(ComputeOperation(left, right, lexem));
 			break;
 		default:
 			st.Push(operands[lexem]);

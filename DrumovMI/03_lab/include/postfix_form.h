@@ -8,7 +8,6 @@
 #include <cctype>
 #include <cmath>
 #include "stack.h"
-#include "utility.h"
 
 const size_t MAX_STACK_SIZE = 1024;
 
@@ -24,12 +23,16 @@ class TArithmeticExpression {
 	static bool IsCorrectBraceSequence(const std::string& s);
 	static bool IsCorrectArithmeticExpression(const std::string& s);
 
+	static double ComputeOperation(double op1, double op2, char operation);
+
 	void Parse();
+	void ProcessInfix();
 	void ToPostfix();
 public:
 
 	TArithmeticExpression(const std::string& s) : infix(s) {
-		if (!IsCorrectArithmeticExpression(s))
+		Parse();
+		if (!IsCorrectArithmeticExpression(std::string(lexems.begin(), lexems.end())))
 			throw std::exception("Incorrect arithmetic expression");
 		ToPostfix();
 	}
