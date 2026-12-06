@@ -205,3 +205,14 @@ TEST(TArithmeticExpression, can_compute_correct_result4) {
 	double result = 0.2;
 	ASSERT_LT(abs(expr.Calculate(values) - result), 1e-12);
 }
+
+TEST(TArithmeticExpression, throws_when_zero_divison) {
+	std::string s = "A+B/(C-D)";
+	TArithmeticExpression expr(s);
+
+	std::map<char, double> values = {
+		{ 'A', 1.0 },{ 'B', -2.0 },{ 'C', 3.0 },{ 'D', 3.0 }
+	};
+
+	ASSERT_ANY_THROW(expr.Calculate(values));
+}
