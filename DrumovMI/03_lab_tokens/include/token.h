@@ -1,9 +1,12 @@
 #ifndef __TToken_H__
 #define __TToken_H__
 
+#include <algorithm>
+#include <iostream>
 #include <string>
 #include <vector>
 #include <map>
+#include <cstdlib>
 
 enum TokenType {
 	Operand, Operation, Constant, LBrace, RBrace
@@ -25,35 +28,30 @@ public:
 	TokenType Type() const override { return TokenType::Operand; }
 };
 
-struct OperationInformation {
-	int priority, arity;
-	bool rightAssociative;
-	double (*Apply)(double, double);
-
-	OperationInformation(int _priority, int _arity, bool _rightAssociative,
-		double (*_Apply)(double,double))
-		: priority(_priority), arity(_arity), rightAssociative(_rightAssociative),
-		Apply(_Apply) {
-	}
-};
-
 class TokenOperation : public Token {
-	static const std::map<std::string, OperationInformation> OperationTable;
+	static std::vector<char> operations;
 
-	const std::string& operation;
+	char operation;
 public:
-	explicit TokenOperation(const std::string& _operation)
-		: operation(_operation) {}
+	explicit TokenOperation(char _operation)
+		: operation(_operation) {
+		if (std::find(operations.begin(), operations.end(), _operation) == operations.end())
+			throw std::invalid_argument("Unknown operation");
+	}
 
-	std::string ToString() const override { return operation; }
+	char GetOperation() const { return operation; }
+	std::string ToString() const override { return std::string(1, operation); }
+	TokenType Type() const override { return TokenType::Operation; }
 };
 
 class TokenConstant : public Token {
+	std::string str_value;
 	double value;
 public:
-	explicit TokenConstant(double _value) : value(_value) {}
+	explicit TokenConstant(const std::string& _str_value)
+		: str_value(_str_value), value(strtod(_str_value.c_str(), NULL)) {}
 	double GetValue() const { return value; }
-	std::string ToString() const override { return std::to_string(value); }
+	std::string ToString() const override { return str_value; }
 	TokenType Type() const override { return TokenType::Constant; }
 };
 

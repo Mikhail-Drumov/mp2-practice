@@ -5,38 +5,47 @@
 #include <vector>
 #include <string>
 #include <map>
+#include <set>
 #include <cctype>
 #include <cmath>
-#include "stack.h"
+#include <memory>
+#include "token.h"
+#include "tokenizer.h"
 
 const size_t MAX_STACK_SIZE = 1024;
 
 class TArithmeticExpression {
-	std::string infix, postfix;
-	std::vector<char> lexems;
-	std::map<char, double> operands;
-	static std::map<char, int> priority;
+    std::string infix;
+    std::set<std::string> operands;
+    std::vector<std::unique_ptr<Token>> toks, postfix_toks;
+    static std::map<char, int> priority;
 
-	static bool IsCorrectBraceSequence(const std::string& s);
-	static bool IsCorrectArithmeticExpression(const std::string& s);
+    static bool IsValidBraceSequence(const std::vector<std::unique_ptr<Token>>& toks);
+    static bool IsValidArithmeticExpression(const std::vector<std::unique_ptr<Token>>& toks);
+    static double ComputeOperation(double op1, double op2, char operation);
 
-	void Parse();
-	void ProcessInfix();
-	void ToPostfix();
+    void ToPostfix();
 public:
 
-	TArithmeticExpression(const std::string& s) : infix(s) {
-		Parse();
-		if (!IsCorrectArithmeticExpression(std::string(lexems.begin(), lexems.end())))
-			throw std::exception("Incorrect arithmetic expression");
-		ToPostfix();
-	}
-	
-	std::string GetInfix() const { return infix; }
-	std::string GetPostfix() const { return postfix; }
-	std::map<char, double> GetOperands() const { return operands; }
+    TArithmeticExpression(const std::string& s) : infix(s), toks(Tokenize(s)) {
+        if (!IsValidArithmeticExpression(toks))
+            throw std::invalid_argument("Invalid arithmetic expression");
+        ToPostfix();
+    }
 
-	double Calculate(const std::map<char, double>& values);
+    std::string GetInfix() const { return infix; }
+
+    std::string GetPostfix() const {
+        std::string out;
+        for (const auto& t : postfix_toks) {
+            if (t) { out += t->ToString(); out += ' '; }
+        }
+        return out;
+    }
+
+    std::set<std::string> GetOperands() const { return operands; }
+
+    double Calculate(const std::map<std::string, double>& values);
 };
 
-#endif 
+#endif

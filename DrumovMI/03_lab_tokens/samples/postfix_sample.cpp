@@ -13,12 +13,12 @@ int main() {
             std::cout << "Infix form:   " << expr.GetInfix() << std::endl;
             std::cout << "Postfix form: " << expr.GetPostfix() << std::endl;
 
-            std::map<char, double> values;
+            std::map<std::string, double> values;
             for (auto& operand : expr.GetOperands()) {
                 double value;
-                std::cout << "Enter operand " << operand.first << ": ";
+                std::cout << "Enter operand " << operand << ": ";
                 std::cin >> value;
-                values[operand.first] = value;
+                values[operand] = value;
             }
             double result = expr.Calculate(values);
             std::cout << "Expression result: " << result << std::endl;

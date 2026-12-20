@@ -2,6 +2,7 @@
 #define __TDynamicStack_H__
 
 #include <iostream>
+#include <utility>
 
 template<typename T>
 class TDynamicStack {
@@ -18,7 +19,12 @@ public:
 	bool IsEmpty() const	{ return top == -1; }
 	bool IsFull() const		{ return top == memSize - 1; }
 
-	T Top() const {
+	T& Top() {
+		if (IsEmpty())
+			throw std::exception("Getting top of empty stack is disallowed");
+		return pMem[top];
+	}
+	const T& Top() const {
 		if (IsEmpty())
 			throw std::exception("Getting top of empty stack is disallowed");
 		return pMem[top];
@@ -28,10 +34,11 @@ public:
 			throw std::exception("Popping from empty stack is disallowed");
 		top--;
 	}
-	void Push(const T& val) {
+	template<typename U>
+	void Push(U&& val) {
 		if (IsFull())
 			throw std::exception("Pushing to full stack is disallowed");
-		pMem[++top] = val;
+		pMem[++top] = std::forward<U>(val);
 	}
 };
 
