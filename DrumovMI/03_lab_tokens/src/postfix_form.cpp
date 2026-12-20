@@ -52,7 +52,7 @@ bool TArithmeticExpression::IsValidArithmeticExpression(
         return false;
 
     if (toks.empty())
-        return false;
+        return true;
 
     // start with operation (except unary minus)
     if (toks[0]->Type() == TokenType::Operation) {

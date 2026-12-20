@@ -40,6 +40,7 @@ public:
         for (const auto& t : postfix_toks) {
             if (t) { out += t->ToString(); out += ' '; }
         }
+        if (out.back() == ' ') out.pop_back();
         return out;
     }
 
