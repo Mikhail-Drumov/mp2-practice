@@ -1,4 +1,4 @@
-#include "postfix_form.h"
+ #include "postfix_form.h"
 
 std::map<char, int> TArithmeticExpression::priority = {
 	{'*', 2}, {'/', 2}, {'+', 1}, {'-', 1}
@@ -49,6 +49,10 @@ bool TArithmeticExpression::IsCorrectArithmeticExpression(const std::string& s) 
 			IsOperand(s[i]) && IsOperand(s[i + 1]))
 			return false;
 	}
+
+	if (!s.empty() && IsOperation(s[s.size() - 1]))
+		return false;
+
 	return true;
 }
 

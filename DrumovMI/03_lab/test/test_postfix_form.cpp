@@ -53,6 +53,11 @@ TEST(TArithmeticExpression, correct_unary_minus_after_opening_brace) {
 	ASSERT_NO_THROW(TArithmeticExpression expr(s));
 }
 
+TEST(TArithmeticExpression, incorrect_operation_in_end) {
+	std::string s = "p+q-";
+	ASSERT_ANY_THROW(TArithmeticExpression expr(s));
+}
+
 TEST(TArithmeticExpression, incorrect_empty_braces) {
 	std::string s = "p+()-(())";
 	ASSERT_ANY_THROW(TArithmeticExpression expr(s));
